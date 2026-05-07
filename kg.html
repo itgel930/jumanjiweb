@@ -1,0 +1,1776 @@
+vcfgc<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jumanji Board Game</title>
+<style>
+  :root {
+    --jungle-dark: #1f3a2b;
+    --jungle-mid: #2f5a3f;
+    --leaf: #4f7c4d;
+    --moss: #7ea05a;
+    --sand: #c7a56a;
+    --gold: #d8b14a;
+    --wood: #7b4f2c;
+    --wood-dark: #5a381f;
+    --paper: #efe4c6;
+    --paper-dark: #d6c39a;
+    --ink: #2d2418;
+    --shadow: 0 16px 35px rgba(0,0,0,0.28);
+  }
+
+
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+
+
+
+  body {
+    font-family: Arial, sans-serif;
+    color: #fff7e8;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #1f3a2b 0%, #2f5a3f 35%, #6b7d3a 68%, #b79b5a 100%);
+    min-height: 100vh;
+  }
+
+
+
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 15%, rgba(255,255,255,0.08) 0 4%, transparent 5%),
+      radial-gradient(circle at 78% 12%, rgba(255,255,255,0.06) 0 4%, transparent 5%),
+      radial-gradient(circle at 70% 72%, rgba(255,255,255,0.04) 0 4%, transparent 5%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+
+
+
+  .leaf-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+
+
+
+  .leaf {
+    position: absolute;
+    top: -80px;
+    width: 28px;
+    height: 42px;
+    background: linear-gradient(180deg, #2f6b3b, #8db255);
+    border-radius: 100% 0 100% 0;
+    opacity: 0.78;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
+    animation: leafFall linear infinite;
+  }
+
+
+
+
+  .leaf::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 4px;
+    width: 2px;
+    height: 30px;
+    background: rgba(255,255,255,0.35);
+    transform: rotate(18deg);
+    border-radius: 999px;
+  }
+
+
+
+
+  .leaf.l1 { left: 6%; animation-duration: 12s; animation-delay: -2s; }
+  .leaf.l2 { left: 16%; animation-duration: 16s; animation-delay: -6s; }
+  .leaf.l3 { left: 29%; animation-duration: 14s; animation-delay: -10s; }
+  .leaf.l4 { left: 44%; animation-duration: 18s; animation-delay: -4s; }
+  .leaf.l5 { left: 58%; animation-duration: 13s; animation-delay: -8s; }
+  .leaf.l6 { left: 72%; animation-duration: 17s; animation-delay: -1s; }
+  .leaf.l7 { left: 84%; animation-duration: 15s; animation-delay: -7s; }
+  .leaf.l8 { left: 93%; animation-duration: 19s; animation-delay: -12s; }
+
+
+
+
+  @keyframes leafFall {
+    0% { transform: translateY(-80px) translateX(0) rotate(0deg); }
+    25% { transform: translateY(25vh) translateX(18px) rotate(55deg); }
+    50% { transform: translateY(50vh) translateX(-16px) rotate(115deg); }
+    75% { transform: translateY(78vh) translateX(20px) rotate(200deg); }
+    100% { transform: translateY(110vh) translateX(-14px) rotate(280deg); }
+  }
+
+
+
+
+  header, nav, .container, footer, .winner-overlay, .event-overlay { position: relative; z-index: 1; }
+
+
+
+
+  .winner-overlay,
+  .event-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 24, 16, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 60;
+    transition: 0.3s ease;
+    padding: 16px;
+  }
+
+
+
+
+  .winner-overlay.hidden,
+  .event-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+
+
+
+  .overlay-card,
+  .event-card {
+    width: min(860px, 94%);
+    background: linear-gradient(180deg, #f7eed8, #e4d1a8);
+    border: 4px solid var(--wood-dark);
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 24px 55px rgba(0,0,0,0.35);
+  }
+
+
+
+
+  .overlay-top,
+  .event-top {
+    background: linear-gradient(90deg, var(--wood), var(--gold));
+    color: white;
+    text-align: center;
+    padding: 18px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+
+
+
+
+  .overlay-body,
+  .event-body {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+
+
+
+  .overlay-title,
+  .event-title {
+    color: var(--wood-dark);
+    font-size: clamp(30px, 5vw, 52px);
+    margin-bottom: 14px;
+  }
+
+
+
+
+  .overlay-text,
+  .event-text {
+    color: #5b4b34;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    font-size: 18px;
+  }
+
+
+
+
+  .overlay-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+
+
+
+  .overlay-tag {
+    background: rgba(255,248,234,0.82);
+    border: 1px solid rgba(90,56,31,0.18);
+    color: var(--wood-dark);
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+
+
+
+  .preview-box,
+  .event-preview {
+    min-height: 280px;
+    border-radius: 24px;
+    border: 3px solid rgba(255,255,255,0.28);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: rgba(255,255,255,0.95);
+    font-size: clamp(22px, 4vw, 48px);
+    font-weight: 900;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+
+
+
+
+  .preview-box {
+    background: linear-gradient(180deg, #4d6b43, #b49a61);
+  }
+
+
+
+
+  .preview-box::before {
+    content: "JUMANJI";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    font-weight: 900;
+    color: rgba(255,248,234,0.18);
+    letter-spacing: 4px;
+  }
+
+
+
+
+  .event-preview.snake { background: linear-gradient(135deg, #355e3b, #1f3a2b); }
+  .event-preview.storm { background: linear-gradient(135deg, #5d6f7d, #2f3f48); }
+  .event-preview.treasure { background: linear-gradient(135deg, #8f6330, #d8b14a); }
+  .event-preview.spider { background: linear-gradient(135deg, #4c3a2d, #1b1511); }
+  .event-preview.boost { background: linear-gradient(135deg, #4f7c4d, #8db255); }
+  .event-preview.calm { background: linear-gradient(135deg, #667d4f, #a8b97d); }
+
+
+
+
+  header {
+    padding: 72px 20px 40px;
+  }
+
+
+
+
+  .hero {
+    width: min(1180px, 95%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 26px;
+    align-items: center;
+  }
+
+
+
+
+  .hero-left {
+    background: linear-gradient(180deg, rgba(70,93,55,0.94), rgba(44,66,42,0.94));
+    border-radius: 30px;
+    padding: 34px;
+    box-shadow: var(--shadow);
+    border: 3px solid rgba(216,177,74,0.35);
+  }
+
+
+
+
+  .badge {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--wood), var(--gold));
+    color: #fff8ea;
+    font-weight: 900;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+
+
+
+  header h1 {
+    font-size: clamp(34px, 5vw, 60px);
+    line-height: 1.02;
+    margin-bottom: 14px;
+    color: #f3e2b3;
+    text-shadow: 0 3px 0 rgba(69,43,20,0.6);
+  }
+
+
+
+
+  header p {
+    color: #f4ead0;
+    font-size: 18px;
+    line-height: 1.72;
+    max-width: 700px;
+  }
+
+
+
+
+  .hero-buttons {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+
+
+
+  .hero-link, button, .overlay-btn {
+    border: none;
+    text-decoration: none;
+    padding: 14px 20px;
+    border-radius: 18px;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.22s ease;
+    box-shadow: 0 12px 22px rgba(0,0,0,0.15);
+  }
+
+
+
+
+  .hero-link:hover, button:hover, .overlay-btn:hover { transform: translateY(-3px) scale(1.01); }
+
+
+
+
+  .primary {
+    background: linear-gradient(90deg, var(--wood), var(--gold));
+    color: white;
+  }
+
+
+
+
+  .secondary {
+    background: linear-gradient(90deg, #355e3b, #7ea05a);
+    color: white;
+  }
+
+
+
+
+
+
+
+
+  .monster-badge, .goal-badge {
+    position: absolute;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-weight: 900;
+    color: white;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.22);
+  }
+
+
+
+
+  .monster-badge {
+    left: 22px;
+    top: 26px;
+    background: linear-gradient(180deg, #4b7a44, #2f5a3f);
+    transform: rotate(-6deg);
+  }
+
+
+
+
+  .goal-badge {
+    right: 20px;
+    bottom: 26px;
+    background: linear-gradient(180deg, #8f6330, #d8b14a);
+    transform: rotate(7deg);
+  }
+
+
+
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: min(1180px, 95%);
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 24px;
+    background: rgba(244,236,214,0.82);
+    border: 3px solid rgba(123,79,44,0.2);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  }
+
+
+
+
+  nav a {
+    text-decoration: none;
+    color: var(--wood-dark);
+    padding: 11px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    background: linear-gradient(180deg, rgba(255,248,234,0.95), rgba(232,217,184,0.75));
+    border: 2px solid rgba(123,79,44,0.1);
+    transition: 0.2s ease;
+  }
+
+
+
+
+  nav a:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(90deg, var(--wood), var(--gold));
+    color: white;
+  }
+
+
+
+
+  .container {
+    width: min(1180px, 95%);
+    margin: 28px auto 60px;
+  }
+
+
+
+
+  section {
+    background: rgba(247,241,224,0.92);
+    color: var(--ink);
+    border-radius: 26px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    border: 3px solid rgba(123,79,44,0.18);
+  }
+
+
+
+
+  h2 {
+    font-size: clamp(26px, 3.1vw, 38px);
+    margin-bottom: 16px;
+    color: var(--wood-dark);
+  }
+
+
+
+
+  h3 { color: var(--wood-dark); }
+
+
+
+
+  p {
+    color: #5f5a44;
+    line-height: 1.72;
+    font-size: 16px;
+  }
+
+
+
+
+  .tag-list, .cards, .process, .mini-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+
+
+
+  .tag {
+    padding: 11px 15px;
+    border-radius: 999px;
+    font-weight: 900;
+    color: #fff9eb;
+    background: linear-gradient(90deg, #355e3b, #7ea05a);
+    border: 2px solid rgba(23,50,92,0.08);
+  }
+
+
+
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+
+
+
+  .card {
+    background: linear-gradient(180deg, rgba(255,248,234,0.92), rgba(232,217,184,0.74));
+    border-radius: 22px;
+    padding: 18px;
+    border: 2px solid rgba(123,79,44,0.12);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+  }
+
+
+
+
+  .member-card { text-align: center; }
+
+
+
+
+  .member-photo {
+    width: 100%;
+    height: 180px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+    padding: 14px;
+    border: 3px dashed rgba(255,255,255,0.55);
+    background-size: cover;
+    background-position: center;
+  }
+
+
+
+
+  .member-photo.one { background-image: linear-gradient(135deg, #355e3b, #7ea05a); }
+  .member-photo.two { background-image: linear-gradient(135deg, #7b4f2c, #d8b14a); }
+  .member-photo.three { background-image: linear-gradient(135deg, #5f7f43, #c7a56a); }
+  .member-photo.four { background-image: linear-gradient(135deg, #4b5f2f, #7ea05a); }
+  .member-photo.five { background-image: linear-gradient(135deg, #8b6a3f, #c7a56a); }
+
+
+
+
+  .member-role { color: #8f6330; font-weight: 800; font-size: 14px; margin-top: 6px; }
+
+
+
+
+  .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+
+
+
+  .plan-table th, .plan-table td {
+    border: 2px solid rgba(123,79,44,0.14);
+    padding: 13px;
+    text-align: left;
+    vertical-align: top;
+    color: #4f4534;
+  }
+
+
+
+
+  .plan-table th {
+    background: linear-gradient(90deg, var(--wood), var(--gold));
+    color: white;
+  }
+
+
+
+
+  .plan-table tr:nth-child(even) td { background: rgba(255,255,255,0.28); }
+
+
+
+
+  .two-col, .circuit-layout, .demo-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+
+
+
+  .media-box, .video-box {
+    background: linear-gradient(180deg, rgba(255,248,234,0.88), rgba(232,217,184,0.7));
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid rgba(123,79,44,0.12);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+  }
+
+
+
+
+  .slideshow {
+    position: relative;
+    height: 320px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid rgba(123,79,44,0.12);
+  }
+
+
+
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.32);
+  }
+
+
+
+
+  .slide.active { opacity: 1; }
+  .slide.one { background: linear-gradient(135deg, rgba(53,94,59,0.92), rgba(126,160,90,0.92)); }
+  .slide.two { background: linear-gradient(135deg, rgba(123,79,44,0.92), rgba(216,177,74,0.88)); }
+  .slide.three { background: linear-gradient(135deg, rgba(79,124,77,0.92), rgba(183,155,90,0.88)); }
+
+
+
+
+  .media-placeholder {
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #5a381f;
+    font-weight: 800;
+    background: linear-gradient(180deg, #efe4c6, #d6c39a);
+  }
+
+
+
+
+  .media-caption { padding: 14px 16px; color: #5f5a44; font-weight: 700; }
+
+
+
+
+  .process {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+
+
+
+  .step {
+    padding: 20px;
+    border-radius: 22px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 14px 22px rgba(0,0,0,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    background: linear-gradient(135deg, #355e3b, #8b6a3f);
+  }
+
+
+
+
+  .board-shell {
+    border-radius: 30px;
+    padding: 24px;
+    background: linear-gradient(180deg, #bfa46a, #8b6a3f);
+    border: 5px solid #5a381f;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+
+
+
+  .board-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+
+
+
+  .pill {
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    color: white;
+    box-shadow: 0 8px 14px rgba(0,0,0,0.12);
+  }
+
+
+
+
+  .pill.start { background: linear-gradient(90deg, #3a7a45, #5f9a50); }
+  .pill.event { background: linear-gradient(90deg, #4b7a44, #7ea05a); }
+  .pill.goal { background: linear-gradient(90deg, #8f6330, #d8b14a); }
+
+
+
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(74px, 1fr));
+    gap: 10px;
+  }
+
+
+
+
+  .cell {
+    min-height: 88px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-weight: 900;
+    font-size: 18px;
+    color: #2b1d10;
+    border: 3px solid #5a381f;
+    background: linear-gradient(180deg, #e6d3a3, #c7a56a);
+    box-shadow: 0 6px 0 #5a381f;
+    overflow: hidden;
+    transition: 0.2s;
+  }
+
+
+
+
+  .cell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent 40%, rgba(0,0,0,0.04));
+    pointer-events: none;
+  }
+
+
+
+
+  .cell.active {
+    transform: scale(1.04) rotate(-1deg);
+    box-shadow: 0 0 0 5px rgba(255,245,214,0.7), 0 0 18px rgba(79,124,77,0.3), 0 8px 0 #5a381f;
+    z-index: 2;
+  }
+
+
+
+
+  .cell.goal-cell {
+    box-shadow: 0 0 0 4px rgba(255,232,164,0.8), 0 0 18px rgba(216,177,74,0.35), 0 6px 0 #5a381f;
+  }
+
+
+
+
+  .token {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #86efac, #3f7f48, #224b2b);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.7), 0 6px 12px rgba(0,0,0,0.2);
+    animation: tokenBounce 0.8s infinite alternate;
+  }
+
+
+
+
+  @keyframes tokenBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+
+
+
+
+  .panel {
+    background: linear-gradient(180deg, #efe4c6, #d6c39a);
+    border-radius: 24px;
+    padding: 22px;
+    border: 3px solid #5a381f;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    color: var(--wood-dark);
+  }
+
+
+
+
+  .score-cards, .meta-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+
+
+
+  .score-card {
+    padding: 14px;
+    border-radius: 18px;
+    color: white;
+    font-weight: 900;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+  }
+
+
+
+
+  .score-card:nth-child(1) { background: linear-gradient(135deg, #4b7a44, #2f5a3f); }
+  .score-card:nth-child(2) { background: linear-gradient(135deg, #8f6330, #c69a46); }
+
+
+
+
+  .score-card small { opacity: 0.95; font-size: 13px; }
+  .score-card strong { font-size: 28px; margin-top: 4px; }
+
+
+
+
+  .meta-box {
+    background: linear-gradient(180deg, #ebe2c6, #ddd0a8);
+    border-radius: 18px;
+    padding: 14px;
+    color: #5a381f;
+    font-weight: 800;
+    border: 2px solid rgba(255,255,255,0.42);
+  }
+
+
+
+
+  .meta-box .big {
+    display: block;
+    font-size: 28px;
+    margin-top: 4px;
+    color: #4a2f18;
+  }
+
+
+
+
+  .dice-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 10px;
+  }
+
+
+
+
+  .dice {
+    width: 126px;
+    height: 126px;
+    margin: 0 auto;
+    border-radius: 34px;
+    background:
+      radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42), transparent 30%),
+      linear-gradient(180deg, #d9d1c4, #b8ae9f 55%, #958c80 100%);
+    border: 6px solid #5a5146;
+    box-shadow: inset 0 3px 10px rgba(255,255,255,0.35), inset 0 -6px 12px rgba(70,60,50,0.22), 0 14px 24px rgba(0,0,0,0.22);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    padding: 14px;
+    transition: transform 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+
+
+
+  .dice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(255,255,255,0.14) 0 3%, transparent 4%),
+      radial-gradient(circle at 70% 35%, rgba(255,255,255,0.10) 0 2%, transparent 3%),
+      radial-gradient(circle at 50% 76%, rgba(255,255,255,0.12) 0 2.5%, transparent 3.5%);
+    pointer-events: none;
+  }
+
+
+
+
+  .pip {
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle at 35% 35%, #453d34, #1d1712);
+    border-radius: 50%;
+    align-self: center;
+    justify-self: center;
+    opacity: 0;
+    transition: opacity 0.08s ease;
+    z-index: 1;
+  }
+  .show-1 .p5,
+  .show-2 .p1, .show-2 .p9,
+  .show-3 .p1, .show-3 .p5, .show-3 .p9,
+  .show-4 .p1, .show-4 .p3, .show-4 .p7, .show-4 .p9,
+  .show-5 .p1, .show-5 .p3, .show-5 .p5, .show-5 .p7, .show-5 .p9,
+  .show-6 .p1, .show-6 .p3, .show-6 .p4, .show-6 .p6, .show-6 .p7, .show-6 .p9 {
+    opacity: 1;
+  }
+  .rolling { animation: rollDance 0.12s infinite alternate; }
+  @keyframes rollDance {
+    from { transform: rotate(-8deg) scale(1); }
+    to { transform: rotate(8deg) scale(1.08); }
+  }
+  button {
+    width: 100%;
+    margin-top: 10px;
+  }
+  .status, .log-box {
+    margin-top: 16px;
+    background: linear-gradient(180deg, #efe4c6, #d6c39a);
+    border-radius: 18px;
+    border: 2px solid #5a381f;
+    color: #3b2a18;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+  }
+
+
+
+
+  .status {
+    padding: 16px;
+    min-height: 110px;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
+
+
+
+  .log-box { overflow: hidden; }
+
+
+
+
+  .log-title {
+    background: linear-gradient(90deg, #7b4f2c, #d8b14a);
+    color: white;
+    padding: 12px 14px;
+    font-weight: 900;
+  }
+
+
+
+
+  .log-list {
+    list-style: none;
+    max-height: 160px;
+    overflow: auto;
+    padding: 10px 12px;
+  }
+
+
+
+
+  .log-list li {
+    color: #4a3824;
+    padding: 8px 4px;
+    border-bottom: 1px dashed rgba(74,56,36,0.16);
+    font-size: 14px;
+  }
+
+
+
+
+  .video-mock {
+    min-height: 320px;
+    background: linear-gradient(180deg, #efe4c6, #d6c39a);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+
+
+
+
+  .video-top {
+    background: linear-gradient(90deg, #7b4f2c, #d8b14a);
+    color: white;
+    padding: 12px 16px;
+    font-weight: 900;
+  }
+
+
+
+
+  .video-screen {
+    margin: 18px;
+    height: 220px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #355e3b, #7ea05a, #8f6330, #d8b14a);
+    background-size: 250% 250%;
+    animation: videoGlow 8s ease infinite;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.24);
+  }
+
+
+
+
+  .video-screen::before {
+    content: "▶";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 76px;
+    color: rgba(255,255,255,0.92);
+  }
+
+
+
+
+  .video-screen::after {
+    content: "Jumanji project video / slideshow";
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    color: white;
+    font-weight: 900;
+  }
+
+
+
+
+  @keyframes videoGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+
+
+
+  .mini-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+
+
+
+  .note-card {
+    padding: 16px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,248,234,0.92), rgba(232,217,184,0.72));
+    border: 2px solid rgba(123,79,44,0.12);
+    color: #4f4534;
+    font-weight: 700;
+  }
+
+
+
+
+  footer {
+    text-align: center;
+    padding: 12px 20px 46px;
+    color: #f4ead0;
+    font-weight: 800;
+  }
+
+
+
+
+  .confetti {
+    position: fixed;
+    width: 12px;
+    height: 18px;
+    border-radius: 4px;
+    top: -24px;
+    z-index: 70;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
+
+
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.95; }
+  }
+
+
+
+
+  @media (max-width: 980px) {
+    .hero, .overlay-body, .event-body, .two-col, .circuit-layout, .demo-box {
+      grid-template-columns: 1fr;
+    }
+    .score-cards, .meta-row { grid-template-columns: 1fr 1fr; }
+    header { padding-top: 36px; }
+  }
+
+
+
+
+  @media (max-width: 700px) {
+    .board { grid-template-columns: repeat(4, minmax(70px, 1fr)); }
+    .score-cards, .meta-row { grid-template-columns: 1fr; }
+    .hero-left, .hero-right, section { padding: 22px; }
+    nav { top: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="leaf-layer">
+  <span class="leaf l1"></span>
+  <span class="leaf l2"></span>
+  <span class="leaf l3"></span>
+  <span class="leaf l4"></span>
+  <span class="leaf l5"></span>
+  <span class="leaf l6"></span>
+  <span class="leaf l7"></span>
+  <span class="leaf l8"></span>
+</div>
+
+
+
+
+<!-- Winner overlay -->
+<div class="winner-overlay hidden" id="winnerOverlay">
+  <div class="overlay-card">
+    <div class="overlay-top">JUMANJI WINNER SCREEN</div>
+    <div class="overlay-body">
+      <div>
+        <h2 class="overlay-title" id="winnerTitle">Та яллаа!</h2>
+        <p class="overlay-text" id="winnerText">Тоглоом дууслаа.</p>
+        <div class="overlay-tags" id="winnerTags">
+          <div class="overlay-tag">Жуманжиг дуусгаж чадлаа.</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="overlay-btn primary" id="playAgainBtn">Дахин тоглох</button>
+          <button class="overlay-btn secondary" id="closeWinnerBtn">Хаах</button>
+        </div>
+      </div>
+      <div class="preview-box"></div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- Event overlay -->
+<div class="event-overlay hidden" id="eventOverlay">
+  <div class="event-card">
+    <div class="event-top">🌿 JUNGLE EVENT</div>
+    <div class="event-body">
+      <div>
+        <h2 class="event-title" id="eventTitle">Event</h2>
+        <p class="event-text" id="eventText">Event text</p>
+      </div>
+      <div class="event-preview" id="eventPreview">🌿</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<header>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="badge">JUMANJI BOARD GAME</div>
+      <h1>Jumanji Төсөлт ажлын баг</h1>
+      <p>
+        Энэхүү хувилбар нь Jumanji тоглоомын өнгө аяс, ширэнгэн ой, модон board game мэдрэмжийг оруулсан
+        нэг тоглогчийн интерактив demo website юм.
+      </p>
+      <div class="hero-buttons">
+        <a class="hero-link primary" href="#demo">Тоглоом тоглох</a>
+      </div>
+    </div>
+    <div class="hero-right">
+       <div class="hero-board">
+        <div class="hero-track"></div>
+        <div class="monster-badge">8б анги</div>
+        <div class="goal-badge">Nest-DEMO day</div>
+     
+      </div>
+      <div class="media-box">
+          <div class="media-placeholder"><img src="https://uploads.onecompiler.io/43ez4ca7h/44kz7gx55/1274315_jumanjiwelcometothejungle_587282.jpg" /></div>
+        </div>
+    </div>
+  </div>
+</header>
+
+
+
+
+<nav>
+  <a href="#intro">Танилцуулга</a>
+  <a href="#team">Багийн гишүүд</a>
+  <a href="#plan">Хэрхэн тоглох вэ?</a>
+  <a href="#demo">Тайлан документ</a>
+</nav>
+
+
+
+
+<div class="container">
+  <section id="intro">
+    <h2>Төслийн танилцуулга</h2>
+    <p>
+      Энэхүү төсөл нь сурагчдын завсарлагааны цагийг зөв боловсон өнгөрүүлэх зорилгоор
+       Jumanji board game  юм.
+      Та шоо шидэж урагшилна, мөн random jungle event гарч ирж тоглоомыг илүү сонирхолтой болгоно.
+    </p>
+    <div class="tag-list" style="margin-top:18px;">
+      <div class="tag">1 тоглогч</div>
+      <div class="tag">20 өртөө</div>
+      <div class="tag">Шагнал эсхүл шийтгэлүүд</div>
+      <div class="tag">Шоо</div>
+      <div class="tag">Жуманжигийн design</div>
+    </div>
+  </section>
+
+
+
+
+  <section id="team">
+    <h2>Багийн гишүүд</h2>
+    <p>Манай Багийн гишүүд</p>
+    <div class="cards">
+      <div class="card member-card"><div class="member-photo one"><img src="https://uploads.onecompiler.io/43ez4ca7h/44kz7gx55/cover.png" width="100" height="100" /></div><h3>Сувд-Эрдэнэ</h3><div class="member-role">Дизайн / биет</div></div>
+      <div class="card member-card"><div class="member-photo two">Зураг 2</div><h3>Ирмүүн</h3><div class="member-role">Код бичих</div></div>
+      <div class="card member-card"><div class="member-photo three">Зураг 3</div><h3>Түшиг</h3><div class="member-role">Баримт бичиг</div></div>
+      <div class="card member-card"><div class="member-photo four">Зураг 4</div><h3>Итгэл</h3><div class="member-role">Видео / медиа</div></div>
+     
+    </div>
+  </section>
+
+
+
+
+  <section id="plan">
+    <h2>Хэрэгжүүлэх төлөвлөгөө</h2>
+    <div style="overflow-x:auto;">
+      <table class="plan-table">
+        <tr><th>Хийх ажил</th><th>Хэн хариуцах</th><th>Хэн туслах</th><th>Хугацаа</th><th>Зорилго</th></tr>
+        <tr><td>Хөлгийн дизайн гаргах</td><td>Түшиг</td><td>Багийн бүх гишүүд</td><td>4 сарын дундаар</td><td>Төслийн үндсэн харагдац бэлтгэх</td></tr>
+        <tr><td>Код бичих</td><td>Сувд-Эрдэнэ</td><td>Багийн бүх гишүүд</td><td>4 сарын дундаар</td><td>Тоглоомын үндсэн логик ажиллуулах</td></tr>
+        <tr><td>Схем угсрах</td><td>Итгэл</td><td>Түшиг</td><td>4 сарын сүүлээр</td><td>Arduino хэсгийг турших</td></tr>
+        <tr><td>Видео, зураг бэлтгэх</td><td>Ирмүүн</td><td>Итгэл</td><td>4 сарын сүүлээр</td><td>Танилцуулгын медиа хэсгийг бүрдүүлэх</td></tr>
+        <tr><td>Веб final хувилбар</td><td>Итгэл</td><td>Ирмүүн</td><td>DemoDay-оос өмнө</td><td>Төслийн танилцуулгыг нэг дор үзүүлэх</td></tr>
+      </table>
+    </div>
+  </section>
+
+
+
+
+  
+
+
+
+
+  <section id="parts">
+    <h2>Шаардлагатай эд анги</h2>
+    <div class="cards">
+      <div class="card"><strong>Arduino Uno</strong><br />Үндсэн удирдлага</div>
+      <div class="card"><strong>Push Button</strong><br />Шоо шидэх товч</div>
+      <div class="card"><strong>LCD Display</strong><br />Мэдээлэл харуулах</div>
+      <div class="card"><strong>Stepper Motor</strong><br />Дүрс хөдөлгөх</div>
+      <div class="card"><strong>ULN2003</strong><br />Моторын драйвер</div>
+      <div class="card"><strong>8x8 Matrix LED</strong><br />Шооны дүрс харуулах</div>
+      <div class="card"><strong>Breadboard</strong><br />Холболтын суурь</div>
+      <div class="card"><strong>Jumper Wire</strong><br />Холболт хийх</div>
+    </div>
+  </section>
+
+
+  <section>
+    <h2>Хэрхэн тоглох вэ?</h2>
+    <p>
+      Та шоо шиднэ. Гарсан тоогоороо урагшилна. Мөн дурын шагнал ба шийтгэлүүд гарч ирж тоглоомыг илүү сонирхолтой болгоно.
+      15-р нүдэнд хүрвэл та ялна.
+    </p>
+    <div class="mini-notes">
+      <div class="note-card">Эхлэх: 1-р өртөө</div>
+      <div class="note-card">Төгсгөл хүртэл сонирхолтой шагнал, шийтгэлүүд</div>
+      <div class="note-card">Төгсгөл: 18-р өртөө</div>
+    </div>
+  </section>
+  <section id="demo">
+    <h2>Jumanji тоглоом</h2>
+    <div class="demo-box">
+      <div class="board-shell">
+        <div class="board-labels">
+          <div class="pill start">Эхлэл</div>
+          <div class="pill event">Төгсгөл хүртэл сонирхолтой адал явдлууд</div>
+          <div class="pill goal">Төгсгөл</div>
+        </div>
+        <div class="board" id="board"></div>
+        <div class="status" id="status">Тоглоом эхлэхэд бэлэн. Шоо шиднэ үү.</div> 
+      </div>
+      <div class="goal-badge">Шагнал эсвэл шийтгэлүүд</div>
+      <div class="panel">
+        <div class="score-cards">
+          <div class="score-card"><small>Таны байрлал</small><strong id="p1Pos">1</strong></div>
+          <div class="score-card"><small>Төгсгөлийн өртөө</small><strong>20</strong></div>
+        </div>
+
+
+
+
+        <div class="meta-row">
+          <div class="meta-box">Цаг<span class="big" id="timer">0s</span></div>
+          <div class="meta-box">Оноо</div><span class="big" id="score">0</span></div>
+        </div>
+
+
+
+
+        <div class="meta-row">
+          <div class="meta-box">Тоглогчийн тоо<span class="big">1</span></div>
+          <div class="meta-box">Сүүлийн шоо<span class="big" id="lastRoll">-</span></div>
+        </div>
+
+
+
+
+        <div class="dice-wrap">
+          <div class="dice show-1" id="dice">
+            <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+            <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+            <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+          </div>
+          <div style="font-weight:900;color:#5a381f;line-height:1.7;text-align:center;">
+            🪨 Чулуун шоо шидээд<br />тоглогчийг хөдөлгөнө
+          </div>  
+        </div>
+        <button class="primary" id="rollBtn">Шоо шидэх</button>
+        <button class="secondary" id="soundBtn">Дуу: ON</button>
+        <button class="secondary" id="resetBtn">Restart</button>
+      </div>
+    </div>
+    <div class="log-box" id="logWrap">
+      <div class="log-title">Game Log</div>
+      <ul class="log-list" id="logList">
+        <li>Тоглоом эхлэхэд бэлэн.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+
+
+
+<footer>НЭСТ ЭДҮКЭЙШН АЙ ТИ ДУНД СУРГУУЛЬ • Jumanji final demo website</footer>
+
+
+
+
+<script>
+  const board = document.getElementById('board');
+  const dice = document.getElementById('dice');
+  const rollBtn = document.getElementById('rollBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const statusBox = document.getElementById('status');
+  const timerEl = document.getElementById('timer');
+  const scoreEl = document.getElementById('score');
+  const lastRoll = document.getElementById('lastRoll');
+  const p1Pos = document.getElementById('p1Pos');
+  const slides = document.querySelectorAll('.slide');
+  const winnerOverlay = document.getElementById('winnerOverlay');
+  const winnerTitle = document.getElementById('winnerTitle');
+  const winnerText = document.getElementById('winnerText');
+  const winnerTags = document.getElementById('winnerTags');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+  const closeWinnerBtn = document.getElementById('closeWinnerBtn');
+  const logList = document.getElementById('logList');
+
+
+
+
+  const eventOverlay = document.getElementById('eventOverlay');
+  const eventTitle = document.getElementById('eventTitle');
+  const eventText = document.getElementById('eventText');
+  const eventPreview = document.getElementById('eventPreview');
+
+
+
+
+  const totalCells = 20;
+  const cols = 5;
+  const cellColors = ['#d6c18f', '#c9aa68', '#dcb885', '#b89d68', '#d6bb7a'];
+
+
+
+
+  const events = [
+    {
+      title: ' Тоглоомийн эрх  ',
+      text: 'Ta битгий уурлаарай тоглоом тоглох эрх хожлоо!',
+      move: 0,
+      emoji: '',                                                             
+      className: 'Бэлэг'
+    },
+    {
+      title: '🍬 Чихрэн шагнал 🍬 ',
+      text: '🍬 Та чихэр аваарай!🍬',
+      move: 0,
+      emoji: '🍬',
+      className: 'Бэлэг'
+    },
+    {
+      title: 'Тоглоомийн эрх 🕹️ ',
+      text: '🕹️ Joystick maze тоглох эрх хожлоо!🕹️   ',
+      move: 0,
+      emoji: '🕹️',
+      className: 'Бэлэг '
+    },
+    {
+      title: 'Алгаа ташъя',
+      text: '5 удаа алгаа тшаарай!',
+      move: 0,
+      emoji: '',
+      className: 'Шийтгэл'
+    },
+    {
+      title: 'Хөдөлцгөөе!',
+      text: '3 удаа босож суу!',
+      move: 0,
+      emoji: '',
+      className: 'Шийтгэл'
+    },
+    {
+      title: 'Картаа сонго',
+      text: ' дахиад карта ав.',
+      move: 0,
+      emoji: '',
+      className: 'cart'
+    }
+  ];
+
+
+
+
+  let playerPos = 1;
+  let soundOn = true;
+  let isRolling = false;
+  let slideIndex = 0;
+  let audioCtx = null;
+  let time = 0;
+  let score = 0;
+  let eventTimeout = null;
+
+
+
+
+  setInterval(() => {
+    time++;
+    timerEl.textContent = time + 's';
+  }, 1000);
+  function addLog(text) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    logList.prepend(li);
+  }
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+  }
+  function playTone(freq, duration, type = 'sine', volume = 0.05) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = type;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+  function playWinTune() {
+    playTone(880, 0.15, 'triangle', 0.06);
+    setTimeout(() => playTone(1040, 0.18, 'triangle', 0.06), 120);
+    setTimeout(() => playTone(1320, 0.22, 'triangle', 0.07), 240);
+  }
+  function getSnakePath(total, columns) {
+    const rows = Math.ceil(total / columns);
+    const path = [];
+    for (let row = 0; row < rows; row++) {
+      const start = row * columns + 1;
+      const end = Math.min(start + columns - 1, total);
+      const rowCells = [];
+      for (let n = start; n <= end; n++) rowCells.push(n);
+      if (row % 2 === 1) rowCells.reverse();
+      path.push(...rowCells);
+    }
+    return path;
+  }
+  function setDiceFace(value) {
+    dice.className = 'dice show-' + value;
+  }
+  function updateScoreboard() {
+    p1Pos.textContent = playerPos;
+    scoreEl.textContent = score;
+  }
+  function drawBoard() {
+    board.innerHTML = '';
+    const path = getSnakePath(totalCells, cols);
+    path.forEach((num) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.background = cellColors[(num - 1) % cellColors.length];
+      if (num === 1) {
+        cell.textContent = 'Эхлэл';
+      } else if (num === totalCells) {
+        cell.textContent = 'Төгсгөл';
+        cell.classList.add('goal-cell');
+      } else {
+        cell.textContent = num;
+      }
+      if (playerPos === num) {
+        cell.classList.add('active');
+        const token = document.createElement('div');
+        token.className = 'token';
+        cell.appendChild(token);
+      }
+      board.appendChild(cell);
+    });
+  }
+  function makeConfetti() {
+    const confettiColors = ['#8f4028', '#d8b14a', '#4f7c4d', '#c7a56a', '#355e3b'];
+    for (let i = 0; i < 36; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = confettiColors[i % confettiColors.length];
+      piece.style.animationDuration = (Math.random() * 2 + 2.6) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5200);
+    }
+  }
+  function showWinner(finalCell) {
+    winnerTitle.textContent = 'Та яллаа!  ˙𐃷˙';
+    winnerText.innerHTML = 'Та <strong>' + finalCell + '-р нүдэнд</strong> хүрч Jumanji board-ийг дуусгалаа. Чихэр аваарай.';
+    winnerTags.innerHTML = '';	
+    ['Жуманжиг дуусгалаа.', '8б анги', 'Demo day бүтээл'].forEach((t) => {
+      const div = document.createElement('div');
+      div.className = 'overlay-tag';
+      div.textContent = t;
+      winnerTags.appendChild(div);
+    });
+    winnerOverlay.classList.remove('hidden');
+    playWinTune();
+    makeConfetti();
+    addLog('Та яллаа!');
+  }
+  function showEventPopup(ev) {
+    clearTimeout(eventTimeout);
+    eventTitle.textContent = ev.title;
+    eventText.textContent = ev.text;
+    eventPreview.className = 'event-preview ' + ev.className;
+    eventPreview.textContent = ev.emoji;
+    eventOverlay.classList.remove('hidden');
+    eventTimeout = setTimeout(() => {
+      eventOverlay.classList.add('hidden');
+    }, 2500);
+  }
+  function triggerRandomEvent() {
+    const ev = events[Math.floor(Math.random() * events.length)];
+    if (ev.move !== 0) {
+      playerPos += ev.move;
+      if (playerPos < 1) playerPos = 1;
+      if (playerPos > totalCells) playerPos = totalCells;
+    }
+    statusBox.innerHTML += '<br><strong>' + ev.text + '</strong>';
+    addLog(ev.text);
+    showEventPopup(ev);
+    if (ev.move > 0) {
+      playTone(900, 0.14, 'triangle', 0.06);
+    } else if (ev.move < 0) {
+      playTone(240, 0.18, 'sawtooth', 0.06);
+    } else {
+      playTone(500, 0.12, 'sine', 0.04);
+    }
+  }
+  function rollDice() {
+    if (isRolling) return;
+    isRolling = true;
+    ensureAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    rollBtn.disabled = true;
+    dice.classList.add('rolling');
+    statusBox.textContent = 'Хүлээ.';
+    playTone(560, 0.08, 'square', 0.05);
+    let count = 0;
+    const interval = setInterval(() => {
+      setDiceFace(Math.floor(Math.random() * 6) + 1);
+      count++;
+      if (soundOn && count % 2 === 0) {
+        playTone(330 + count * 25, 0.04, 'square', 0.03);
+      }
+      if (count > 12) {
+        clearInterval(interval);
+        dice.classList.remove('rolling');
+        const value = Math.floor(Math.random() * 6) + 1;
+        const oldPos = playerPos;
+        setDiceFace(value);
+        lastRoll.textContent = value;
+        playerPos += value;
+        score += value;
+        if (playerPos > totalCells) playerPos = totalCells;
+        playTone(760, 0.14, 'triangle', 0.06);
+        statusBox.innerHTML = ' Та <strong>' + value + '</strong> шидэж ' + oldPos + '-с ' + playerPos + ' руу шилжлээ.';
+        addLog('Та ' + value + ' шидлээ.');
+        drawBoard();
+        updateScoreboard();
+        setTimeout(() => {
+          if (playerPos < totalCells) {
+            triggerRandomEvent();
+            drawBoard();
+            updateScoreboard();
+          }
+          if (playerPos >= totalCells) {
+            showWinner(playerPos);
+            rollBtn.disabled = false;
+            isRolling = false;
+          } else {
+            rollBtn.disabled = false;
+            isRolling = false;
+            statusBox.innerHTML += '<br><strong>Дахин шоо шидэж үргэлжлүүлнэ үү.</strong>';
+          }
+        }, 520);
+      }
+    }, 90);
+  }
+  function resetGame() {
+    time = 0;
+    score = 0;
+    playerPos = 1;
+    isRolling = false;
+    timerEl.textContent = '0s';
+    scoreEl.textContent = '0';
+    setDiceFace(1);
+    lastRoll.textContent = '-';
+    statusBox.textContent = 'Тоглоом дахин эхэллээ. Та эхэл.';
+    logList.innerHTML = '<li>Тоглоом дахин эхэллээ.</li>';
+    winnerOverlay.classList.add('hidden');
+    eventOverlay.classList.add('hidden');
+    clearTimeout(eventTimeout);
+    drawBoard();
+    updateScoreboard();
+    playTone(640, 0.09, 'triangle', 0.05);
+    setTimeout(() => playTone(840, 0.12, 'triangle', 0.05), 100);
+  }
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 Дуу: ON' : '🔇Дуу: OFF';
+    if (soundOn) playTone(920, 0.09, 'triangle', 0.05);
+  });
+  rollBtn.addEventListener('click', rollDice);
+  resetBtn.addEventListener('click', resetGame);
+  playAgainBtn.addEventListener('click', resetGame);
+  closeWinnerBtn.addEventListener('click', () => winnerOverlay.classList.add('hidden'));
+  drawBoard();
+  updateScoreboard();
+  setInterval(() => {
+    if (!slides.length) return;
+    slides[slideIndex].classList.remove('active');
+    slideIndex = (slideIndex + 1) % slides.length;
+    slides[slideIndex].classList.add('active');
+  }, 2600);
+</script>
+</body>
+</html>
